@@ -8,8 +8,8 @@
 body{font-family:Arial;padding:20px}
 #loginDiv,#panel,#answerKeyDiv,#scanner,#analysis,#addStudentDiv{display:none}
 table,th,td{border:1px solid black;border-collapse:collapse;padding:5px;font-size:12px}
-button{margin:5px;padding:6px 12px}
-video{border:1px solid #ccc;margin-bottom:10px}
+button{margin:5px;padding:8px 14px;font-size:14px}
+video{border:1px solid #ccc;margin-bottom:10px;width:100%;max-width:360px}
 </style>
 </head>
 <body>
@@ -38,10 +38,10 @@ Kullanıcı Adı: <input id="username"><br>
 </div>
 
 <div id="scanner">
-<h3>Form Okut</h3>
-<video id="video" width="320" height="420"></video><br>
-<button onclick="startCamera()">Kamerayı Aç</button>
-<button onclick="captureImage()">Fotoğraf Çek</button>
+<h3>Form Okut (Arka Kamera)</h3>
+<video id="video" playsinline></video><br>
+<button onclick="startCamera()">📷 Kamerayı Aç</button>
+<button onclick="captureImage()">📸 Fotoğraf Çek</button>
 <canvas id="canvas" style="display:none"></canvas>
 
 <table id="results">
@@ -66,7 +66,7 @@ Sınıf: <input id="newSinif"><br>
 </div>
 
 <script>
-document.getElementById("loginDiv").style.display="block";
+loginDiv.style.display="block";
 
 const TEACHER_USER="123";
 const TEACHER_PASS="1234";
@@ -98,11 +98,7 @@ addStudentDiv.style.display="none";
 function showAnswerKey(){hideAll();answerKeyDiv.style.display="block"}
 function showAddStudent(){hideAll();addStudentDiv.style.display="block"}
 function showAnalysis(){hideAll();analysis.style.display="block"}
-
-function showScanner(){
-hideAll();
-scanner.style.display="block";
-}
+function showScanner(){hideAll();scanner.style.display="block"}
 
 function saveAnswerKey(){
 answerKey=answerKeyInput.value.split(",").map(x=>x.trim().toUpperCase());
@@ -110,13 +106,24 @@ alert("Cevap anahtarı kaydedildi");
 }
 
 function startCamera(){
+if(stream){
+stream.getTracks().forEach(t=>t.stop());
+}
+
+navigator.mediaDevices.getUserMedia({
+video:{facingMode:{ideal:"environment"}}
+}).then(s=>{
+stream=s;
+video.srcObject=s;
+video.play();
+}).catch(()=>{
 navigator.mediaDevices.getUserMedia({video:true})
 .then(s=>{
 stream=s;
 video.srcObject=s;
 video.play();
-})
-.catch(()=>alert("Kamera izni verilmedi"));
+}).catch(()=>alert("Kamera açılamadı"));
+});
 }
 
 function captureImage(){
@@ -139,7 +146,7 @@ tr.innerHTML=`<td>${student.numara}</td><td>${student.adSoyad}</td><td>${student
 document.querySelector("#results tbody").appendChild(tr);
 
 results.push({cevaplar,skor});
-alert("Form okutuldu");
+alert("Fotoğraf çekildi (arka kamera)");
 }
 </script>
 
