@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Plus Prototip v2</title>
+<style>
+body{font-family:Arial;padding:20px}
+#loginDiv,#panel,#answerKeyDiv,#scanner,#analysis,#addStudentDiv{display:none}
+table,th,td{border:1px solid black;border-collapse:collapse;padding:5px;font-size:12px}
+button{margin:5px;padding:6px 12px}
+video{border:1px solid #ccc;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<h2>Test Plus Prototip v2</h2>
+
+<div id="loginDiv">
+<h3>Öğretmen Girişi</h3>
+Kullanıcı Adı: <input id="username"><br>
+Şifre: <input type="password" id="password"><br>
+<button onclick="doLogin()">Giriş Yap</button>
+</div>
+
+<div id="panel">
+<h3>Öğretmen Paneli</h3>
+<button onclick="showAnswerKey()">Cevap Anahtarı</button>
+<button onclick="showScanner()">Form Okut</button>
+<button onclick="showAnalysis()">Analiz</button>
+<button onclick="showAddStudent()">Öğrenci Ekle</button>
+</div>
+
+<div id="answerKeyDiv">
+<h3>Cevap Anahtarı</h3>
+<input id="answerKeyInput" value="A,B,C,D,A,B,C,D,A,B,C,D,A,B,C,D,A,B,C,D,A,B,C,D,A"><br>
+<button onclick="saveAnswerKey()">Kaydet</button>
+</div>
+
+<div id="scanner">
+<h3>Form Okut</h3>
+<video id="video" width="320" height="420"></video><br>
+<button onclick="startCamera()">Kamerayı Aç</button>
+<button onclick="captureImage()">Fotoğraf Çek</button>
+<canvas id="canvas" style="display:none"></canvas>
+
+<table id="results">
+<thead>
+<tr><th>Numara</th><th>Ad Soyad</th><th>Sınıf</th><th>Skor</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<div id="addStudentDiv">
+<h3>Yeni Öğrenci</h3>
+Numara: <input id="newNumara"><br>
+Ad Soyad: <input id="newAdSoyad"><br>
+Sınıf: <input id="newSinif"><br>
+<button onclick="addStudent()">Ekle</button>
+</div>
+
+<div id="analysis">
+<h3>Kazanım Analizi</h3>
+<div id="analysisContent"></div>
+</div>
+
+<script>
+document.getElementById("loginDiv").style.display="block";
+
+const TEACHER_USER="123";
+const TEACHER_PASS="1234";
+
+const students=[
+{numara:"1023",adSoyad:"Ali Yılmaz",sinif:"7/A"},
+{numara:"1024",adSoyad:"Ayşe Demir",sinif:"7/A"},
+{numara:"1025",adSoyad:"Mehmet Can",sinif:"7/B"}
+];
+
+let answerKey=[];
+let results=[];
+let stream=null;
+
+function doLogin(){
+if(username.value===TEACHER_USER && password.value===TEACHER_PASS){
+loginDiv.style.display="none";
+panel.style.display="block";
+}else alert("Hatalı giriş");
+}
+
+function hideAll(){
+answerKeyDiv.style.display="none";
+scanner.style.display="none";
+analysis.style.display="none";
+addStudentDiv.style.display="none";
+}
+
+function showAnswerKey(){hideAll();answerKeyDiv.style.display="block"}
+function showAddStudent(){hideAll();addStudentDiv.style.display="block"}
+function showAnalysis(){hideAll();analysis.style.display="block"}
+
+function showScanner(){
+hideAll();
+scanner.style.display="block";
+}
+
+function saveAnswerKey(){
+answerKey=answerKeyInput.value.split(",").map(x=>x.trim().toUpperCase());
+alert("Cevap anahtarı kaydedildi");
+}
+
+function startCamera(){
+navigator.mediaDevices.getUserMedia({video:true})
+.then(s=>{
+stream=s;
+video.srcObject=s;
+video.play();
+})
+.catch(()=>alert("Kamera izni verilmedi"));
+}
+
+function captureImage(){
+if(!stream){alert("Önce kamerayı aç");return}
+if(answerKey.length!==25){alert("Cevap anahtarı yok");return}
+
+const canvas=document.getElementById("canvas");
+canvas.width=video.videoWidth;
+canvas.height=video.videoHeight;
+canvas.getContext("2d").drawImage(video,0,0);
+
+const student=students[Math.floor(Math.random()*students.length)];
+const ops=["A","B","C","D"];
+const cevaplar=[];
+for(let i=0;i<25;i++) cevaplar.push(ops[Math.floor(Math.random()*4)]);
+const skor=cevaplar.reduce((a,c,i)=>c===answerKey[i]?a+1:a,0);
+
+const tr=document.createElement("tr");
+tr.innerHTML=`<td>${student.numara}</td><td>${student.adSoyad}</td><td>${student.sinif}</td><td>${skor}</td>`;
+document.querySelector("#results tbody").appendChild(tr);
+
+results.push({cevaplar,skor});
+alert("Form okutuldu");
+}
+</script>
+
+</body>
+</html>
